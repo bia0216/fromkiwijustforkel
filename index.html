@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To Mi Rakel — Love, Kiwi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500;1,600&family=DM+Sans:wght@400;500&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+    :root {
+      --bg-top: #fcf7ef;
+      --bg-bottom: #f1e4d4;
+      --paper: #fffcf7;
+      --paper-edge: #e9dac5;
+      --env-front: #f6ead9;
+      --env-side: #eddcc6;
+      --env-flap: #e7d2b8;
+      --env-flap-open: #efe0cb;
+      --env-shadow: rgba(74, 48, 34, 0.18);
+      --ink: #3c2924;
+      --ink-soft: #6e5249;
+      --rose: #b85c51;
+      --rose-deep: #964137;
+      --gold: #c69648;
+      --gold-soft: rgba(198, 150, 72, 0.35);
+      --video-bg: #2a1d19;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+    }
+
+    body {
+      font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 20% 10%, rgba(255, 244, 224, 0.9), transparent 55%),
+        radial-gradient(ellipse at 85% 90%, rgba(226, 196, 168, 0.45), transparent 55%),
+        linear-gradient(165deg, var(--bg-top) 0%, var(--bg-bottom) 100%);
+      min-height: 100svh;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 24px 16px;
+    }
+
+    /* Subtle warm paper grain overlay */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.28;
+      background-image: radial-gradient(rgba(96, 66, 48, 0.08) 1px, transparent 1px);
+      background-size: 22px 22px;
+      z-index: 0;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .sparkle-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .bg-dot {
+      position: absolute;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(214, 168, 86, 0.65), rgba(214, 168, 86, 0));
+      animation: drift var(--dur, 12s) ease-in-out infinite;
+      animation-delay: var(--delay, 0s);
+      opacity: 0.55;
+    }
+
+    @keyframes drift {
+      0%, 100% { transform: translateY(0) scale(0.85); opacity: 0.3; }
+      50% { transform: translateY(-22px) scale(1.15); opacity: 0.72; }
+    }
+
+    main {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 720px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: calc(100svh - 48px);
+    }
+
+    /* =========================
+       STAGE 1: ENVELOPE
+    ========================== */
+    .envelope-stage {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 26px;
+      width: 100%;
+      transition: opacity 0.65s ease, transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .envelope-stage.is-leaving {
+      opacity: 0;
+      transform: translateY(44px) scale(0.92);
+      pointer-events: none;
+    }
+
+    .envelope-stage.is-hidden {
+      display: none;
+    }
+
+    .stage-eyebrow {
+      font-size: 0.75rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0.9;
+    }
+
+    .stage-eyebrow::before,
+    .stage-eyebrow::after {
+      content: '';
+      width: 22px;
+      height: 1px;
+      background: var(--gold);
+      opacity: 0.7;
+    }
+
+    .envelope-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      padding: 10px;
+      cursor: pointer;
+      position: relative;
+      perspective: 1200px;
+      outline: none;
+      animation: gentleFloat 4.4s ease-in-out infinite;
+    }
+
+    .envelope-btn:focus-visible .envelope {
+      box-shadow:
+        0 0 0 3px var(--paper),
+        0 0 0 6px var(--rose),
+        0 28px 56px -18px var(--env-shadow);
+    }
+
+    .envelope-stage.is-opening .envelope-btn {
+      animation: none;
+    }
+
+    @keyframes gentleFloat {
+      0%, 100% { transform: translateY(0) rotate(-0.6deg); }
+      50% { transform: translateY(-9px) rotate(0.6deg); }
+    }
+
+    .envelope {
+      position: relative;
+      width: min(88vw, 440px);
+      aspect-ratio: 1.52 / 1;
+      border-radius: 10px;
+      background: var(--env-front);
+      box-shadow:
+        0 28px 60px -22px var(--env-shadow),
+        0 10px 24px -12px rgba(60, 41, 36, 0.14),
+        inset 0 0 0 1px rgba(173, 134, 96, 0.22);
+      transform-style: preserve-3d;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+    }
+
+    .envelope-btn:hover .envelope {
+      transform: translateY(-4px) scale(1.015);
+      box-shadow:
+        0 34px 66px -22px rgba(74, 48, 34, 0.25),
+        0 12px 26px -12px rgba(60, 41, 36, 0.16),
+        inset 0 0 0 1px rgba(173, 134, 96, 0.28);
+    }
+
+    /* Inner paper card peeking out during opening */
+    .letter-peek {
+      position: absolute;
+      left: 7%;
+      right: 7%;
+      top: 12%;
+      bottom: 10%;
+      background: var(--paper);
+      border-radius: 6px;
+      border: 1px solid var(--paper-edge);
+      box-shadow: 0 8px 20px rgba(60, 41, 36, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 20px 18px;
+      z-index: 2;
+      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.28s;
+      overflow: hidden;
+    }
+
+    .letter-peek::before {
+      content: '';
+      position: absolute;
+      inset: 8px;
+      border: 1px solid rgba(198, 150, 72, 0.35);
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    .letter-peek-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(1.1rem, 3.6vw, 1.45rem);
+      font-style: italic;
+      color: var(--rose-deep);
+      margin-top: 8px;
+    }
+
+    .letter-peek-line {
+      width: 48px;
+      height: 1px;
+      background: var(--gold);
+      margin: 8px 0 10px;
+      opacity: 0.7;
+    }
+
+    .letter-peek-sub {
+      font-size: 0.72rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+    }
+
+    .envelope-stage.is-opening .letter-peek {
+      transform: translateY(-48%);
+    }
+
+    /* Folded pocket (front, left, right, bottom) */
+    .env-pocket {
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      overflow: hidden;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .env-pocket::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(155deg, rgba(255, 255, 255, 0.35), transparent 45%),
+        var(--env-side);
+      clip-path: polygon(0 0, 52% 54%, 0 100%);
+    }
+
+    .env-pocket::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        linear-gradient(205deg, rgba(255, 255, 255, 0.32), transparent 45%),
+        #e8d5bd;
+      clip-path: polygon(100% 0, 48% 54%, 100% 100%);
+    }
+
+    .env-bottom {
+      position: absolute;
+      inset: 0;
+      border-radius: 10px;
+      background:
+        linear-gradient(0deg, rgba(255, 250, 242, 0.45), transparent 55%),
+        var(--env-front);
+      clip-path: polygon(0 100%, 50% 42%, 100% 100%);
+      z-index: 4;
+      pointer-events: none;
+      filter: drop-shadow(0 -2px 5px rgba(80, 52, 34, 0.08));
+    }
+
+    /* Thin gold trim lining the envelope face */
+    .env-trim {
+      position: absolute;
+      inset: 9px;
+      border: 1px dashed rgba(198, 150, 72, 0.32);
+      border-radius: 6px;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* Top flap */
+    .env-flap {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 51%;
+      transform-origin: top center;
+      transform-style: preserve-3d;
+      z-index: 6;
+      transition: transform 0.72s cubic-bezier(0.32, 0.08, 0.25, 1), z-index 0s linear 0.34s;
+      pointer-events: none;
+    }
+
+    .env-flap-shape {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, #ead6bd 0%, #e1c7a8 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 98%);
+      border-top-left-radius: 10px;
+      border-top-right-radius: 10px;
+      filter: drop-shadow(0 5px 7px rgba(74, 48, 34, 0.14));
+      backface-visibility: hidden;
+    }
+
+    .env-flap-back {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(0deg, #f3e4d0 0%, #e6d1b6 100%);
+      clip-path: polygon(0 0, 100% 0, 50% 98%);
+      border-top-left-radius: 10px;
+      border-top-right-radius: 10px;
+      transform: rotateX(180deg);
+      backface-visibility: hidden;
+    }
+
+    .envelope-stage.is-opening .env-flap {
+      transform: rotateX(180deg);
+      z-index: 1;
+    }
+
+    /* Address text sitting clearly on the front of the envelope */
+    .env-address {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 7%;
+      z-index: 7;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      pointer-events: none;
+      padding: 0 22px;
+      transition: opacity 0.35s ease;
+    }
+
+    .envelope-stage.is-opening .env-address {
+      opacity: 0;
+    }
+
+    .env-to {
+      font-family: 'Caveat', 'Segoe Script', cursive;
+      font-size: clamp(1.95rem, 6.4vw, 2.75rem);
+      font-weight: 700;
+      line-height: 1.02;
+      color: var(--ink);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    .env-from {
+      font-family: 'Caveat', 'Segoe Script', cursive;
+      font-size: clamp(1.25rem, 4.1vw, 1.6rem);
+      font-weight: 600;
+      color: var(--rose-deep);
+      margin-top: 2px;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7);
+    }
+
+    /* Tiny decorative stamp */
+    .env-stamp {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      z-index: 8;
+      width: 54px;
+      height: 62px;
+      background: #fff9f0;
+      border: 1px solid rgba(184, 92, 81, 0.32);
+      border-radius: 3px;
+      box-shadow: 0 2px 6px rgba(60, 41, 36, 0.08);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      transform: rotate(5deg);
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      outline: 2px dotted rgba(246, 234, 217, 0.9);
+      outline-offset: -3px;
+    }
+
+    .envelope-stage.is-opening .env-stamp {
+      opacity: 0;
+    }
+
+    .env-stamp svg {
+      width: 22px;
+      height: 22px;
+      color: var(--rose);
+    }
+
+    .env-stamp span {
+      font-size: 0.5rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      font-weight: 600;
+    }
+
+    /* Wax seal */
+    .wax-seal {
+      position: absolute;
+      top: 47%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 9;
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 32% 28%, #d4796d 0%, var(--rose) 48%, var(--rose-deep) 100%);
+      box-shadow:
+        0 6px 14px rgba(102, 37, 30, 0.34),
+        inset 0 2px 4px rgba(255, 224, 216, 0.45),
+        inset 0 -3px 6px rgba(74, 24, 18, 0.35);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+      transition: transform 0.35s ease, opacity 0.3s ease;
+    }
+
+    .wax-seal::before {
+      content: '';
+      position: absolute;
+      inset: 5px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(255, 230, 220, 0.4);
+    }
+
+    .wax-seal svg {
+      width: 25px;
+      height: 25px;
+      color: #fae8e2;
+      filter: drop-shadow(0 1px 1px rgba(82, 26, 20, 0.35));
+    }
+
+    .envelope-btn:hover .wax-seal {
+      transform: translate(-50%, -50%) scale(1.06);
+    }
+
+    .envelope-stage.is-opening .wax-seal {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1.3);
+    }
+
+    .open-hint {
+      font-size: 0.88rem;
+      color: var(--ink-soft);
+      letter-spacing: 0.04em;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      animation: pulseHint 2.6s ease-in-out infinite;
+    }
+
+    @keyframes pulseHint {
+      0%, 100% { opacity: 0.65; }
+      50% { opacity: 1; }
+    }
+
+    /* =========================
+       STAGE 2: LETTER & VIDEO
+    ========================== */
+    .letter-stage {
+      display: none;
+      width: 100%;
+      opacity: 0;
+      transform: translateY(28px) scale(0.97);
+      transition: opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1), transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .letter-stage.is-mounted {
+      display: block;
+    }
+
+    .letter-stage.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    .card {
+      background: var(--paper);
+      border-radius: 18px;
+      padding: clamp(24px, 5vw, 44px) clamp(20px, 5vw, 46px);
+      box-shadow:
+        0 30px 70px -28px rgba(72, 46, 32, 0.22),
+        0 8px 24px -10px rgba(72, 46, 32, 0.08),
+        inset 0 0 0 1px var(--paper-edge);
+      position: relative;
+      text-align: center;
+    }
+
+    /* Delicate gold inner frame */
+    .card::before {
+      content: '';
+      position: absolute;
+      inset: 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(198, 150, 72, 0.32);
+      pointer-events: none;
+    }
+
+    .card-eyebrow {
+      font-size: 0.72rem;
+      letter-spacing: 0.24em;
+      text-transform: uppercase;
+      color: var(--gold);
+      font-weight: 500;
+      margin: 0 0 8px;
+    }
+
+    .card-heading {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(2rem, 6vw, 3rem);
+      font-weight: 600;
+      line-height: 1.1;
+      color: var(--ink);
+      margin: 0 0 6px;
+    }
+
+    .card-sub {
+      font-family: 'Caveat', 'Segoe Script', cursive;
+      font-size: clamp(1.25rem, 3.6vw, 1.5rem);
+      color: var(--rose);
+      margin: 0 0 22px;
+    }
+
+    /* Polaroid / keepsake video frame */
+    .video-frame {
+      position: relative;
+      background: #fff;
+      padding: 12px 12px 16px;
+      border-radius: 12px;
+      box-shadow:
+        0 14px 30px -14px rgba(60, 41, 36, 0.22),
+        0 0 0 1px rgba(196, 174, 148, 0.4);
+      margin: 0 auto 26px;
+      max-width: 560px;
+    }
+
+    .video-viewport {
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      background: var(--video-bg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 240px;
+    }
+
+    .video-viewport video {
+      display: block;
+      width: auto;
+      height: auto;
+      max-width: 100%;
+      max-height: 58vh;
+      margin: 0 auto;
+      background: #000;
+      outline: none;
+    }
+
+    .video-viewport video:focus-visible {
+      box-shadow: 0 0 0 3px var(--gold);
+    }
+
+    .video-placeholder {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      padding: 36px 24px;
+      width: 100%;
+      min-height: 260px;
+      color: #f8efe4;
+      background:
+        radial-gradient(circle at 50% 25%, rgba(198, 150, 72, 0.16), transparent 60%),
+        linear-gradient(160deg, #3b2a24 0%, #261915 100%);
+      text-align: center;
+      transition: background 0.25s ease;
+    }
+
+    .video-placeholder.is-active {
+      display: flex;
+    }
+
+    .video-placeholder.is-dragover {
+      outline: 2px dashed var(--gold);
+      outline-offset: -10px;
+    }
+
+    .video-placeholder svg {
+      width: 38px;
+      height: 38px;
+      color: #e6c280;
+      opacity: 0.92;
+    }
+
+    .placeholder-title {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: 1.45rem;
+      font-weight: 500;
+      margin: 0;
+    }
+
+    .placeholder-desc {
+      font-size: 0.86rem;
+      color: rgba(248, 239, 228, 0.78);
+      max-width: 320px;
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .placeholder-desc code {
+      background: rgba(255, 255, 255, 0.12);
+      padding: 1px 6px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      color: #f5dfb0;
+    }
+
+    .upload-btn {
+      appearance: none;
+      border: 1px solid rgba(230, 194, 128, 0.55);
+      background: rgba(230, 194, 128, 0.16);
+      color: #fff6e6;
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 500;
+      padding: 9px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+      margin-top: 4px;
+    }
+
+    .upload-btn:hover {
+      background: rgba(230, 194, 128, 0.28);
+      border-color: rgba(230, 194, 128, 0.85);
+      transform: translateY(-1px);
+    }
+
+    .upload-btn:focus-visible {
+      outline: 2px solid #f0cfa0;
+      outline-offset: 2px;
+    }
+
+    .video-caption {
+      font-family: 'Caveat', 'Segoe Script', cursive;
+      font-size: 1.2rem;
+      color: var(--ink-soft);
+      margin-top: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    /* Message copy */
+    .message {
+      max-width: 490px;
+      margin: 0 auto;
+    }
+
+    .message p {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-size: clamp(1.22rem, 3.3vw, 1.42rem);
+      line-height: 1.58;
+      color: var(--ink);
+      margin: 0 0 14px;
+    }
+
+    .message strong {
+      font-weight: 600;
+      color: var(--rose-deep);
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin: 20px auto 16px;
+      max-width: 180px;
+      color: var(--gold);
+    }
+
+    .divider::before,
+    .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--gold-soft);
+    }
+
+    .divider svg {
+      width: 16px;
+      height: 16px;
+    }
+
+    .signature-wrap {
+      margin-top: 4px;
+    }
+
+    .signature-lead {
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--ink-soft);
+      margin: 0 0 2px;
+    }
+
+    .signature {
+      font-family: 'Caveat', 'Segoe Script', cursive;
+      font-size: clamp(2rem, 5.5vw, 2.5rem);
+      font-weight: 700;
+      color: var(--rose-deep);
+      margin: 0;
+      line-height: 1.1;
+    }
+
+    /* Footer controls */
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-top: 26px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .pill-btn {
+      appearance: none;
+      border: 1px solid rgba(184, 92, 81, 0.28);
+      background: rgba(255, 252, 247, 0.9);
+      color: var(--ink-soft);
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .pill-btn:hover {
+      background: #fff;
+      color: var(--rose-deep);
+      border-color: rgba(184, 92, 81, 0.52);
+      transform: translateY(-1px);
+    }
+
+    .pill-btn:focus-visible {
+      outline: 2px solid var(--rose);
+      outline-offset: 2px;
+    }
+
+    .pill-btn.is-primary {
+      background: var(--rose);
+      border-color: var(--rose);
+      color: #fffaf5;
+    }
+
+    .pill-btn.is-primary:hover {
+      background: var(--rose-deep);
+      border-color: var(--rose-deep);
+      color: #fff;
+    }
+
+    .hidden-input {
+      display: none;
+    }
+
+    .change-video-btn {
+      display: none;
+    }
+
+    .change-video-btn.is-visible {
+      display: inline-flex;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .wax-seal {
+        width: 50px;
+        height: 50px;
+      }
+
+      .wax-seal svg {
+        width: 22px;
+        height: 22px;
+      }
+
+      .env-stamp {
+        width: 44px;
+        height: 52px;
+        top: 10px;
+        right: 10px;
+      }
+
+      .card::before {
+        inset: 8px;
+      }
+
+      .video-frame {
+        padding: 9px 9px 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!--
+    HOW TO EMBED YOUR DOG VIDEO:
+    Save your video file right next to this index.html and name it:
+      kiwi-video.mp4
+    It will load automatically inside the frame once opened!
+    If kiwi-video.mp4 isn't in this folder yet, you can also pick or drag a video
+    straight into the frame to preview it immediately.
+  -->
+
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+  <div class="sparkle-layer" aria-hidden="true" id="sparkle-layer"></div>
+
+  <main>
+    <!-- STAGE 1: SEALED ENVELOPE -->
+    <section class="envelope-stage" id="envelope-stage" aria-label="Sealed letter from Kiwi">
+      <div class="stage-eyebrow">A New Year Note · 2027</div>
+
+      <button
+        type="button"
+        class="envelope-btn"
+        id="open-envelope-btn"
+        aria-label="Open envelope: To Mi Rakel, Love Kiwi"
+      >
+        <div class="envelope">
+          <div class="letter-peek" aria-hidden="true">
+            <div class="letter-peek-title">Happy New Year!</div>
+            <div class="letter-peek-line"></div>
+            <div class="letter-peek-sub">From Kiwi</div>
+          </div>
+
+          <div class="env-pocket" aria-hidden="true"></div>
+          <div class="env-bottom" aria-hidden="true"></div>
+          <div class="env-trim" aria-hidden="true"></div>
+
+          <div class="env-flap" aria-hidden="true">
+            <div class="env-flap-shape"></div>
+            <div class="env-flap-back"></div>
+          </div>
+
+          <div class="env-stamp" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <circle cx="7.5" cy="8.5" r="2.1" />
+              <circle cx="12" cy="6.2" r="2.1" />
+              <circle cx="16.5" cy="8.5" r="2.1" />
+              <circle cx="5.4" cy="13" r="1.7" />
+              <circle cx="18.6" cy="13" r="1.7" />
+              <path d="M12 10.6c-3 0-5.4 2.2-5.4 4.8 0 1.8 1.4 3.1 3.1 3.1.9 0 1.6-.4 2.3-.4s1.4.4 2.3.4c1.7 0 3.1-1.3 3.1-3.1 0-2.6-2.4-4.8-5.4-4.8z" />
+            </svg>
+            <span>2027</span>
+          </div>
+
+          <div class="wax-seal" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="currentColor">
+              <circle cx="7.5" cy="8.5" r="2" />
+              <circle cx="12" cy="6.2" r="2" />
+              <circle cx="16.5" cy="8.5" r="2" />
+              <path d="M12 10.6c-2.9 0-5.2 2.1-5.2 4.6 0 1.7 1.3 3 2.9 3 .9 0 1.6-.4 2.3-.4s1.4.4 2.3.4c1.6 0 2.9-1.3 2.9-3 0-2.5-2.3-4.6-5.2-4.6z" />
+            </svg>
+          </div>
+
+          <div class="env-address">
+            <span class="env-to">To Mi Rakel,</span>
+            <span class="env-from">Love, Kiwi</span>
+          </div>
+        </div>
+      </button>
+
+      <div class="open-hint" id="open-hint">Tap the envelope to open</div>
+    </section>
+
+    <!-- STAGE 2: VIDEO & MESSAGE CARD -->
+    <section class="letter-stage" id="letter-stage" aria-label="New Year message and video from Kiwi">
+      <article class="card">
+        <p class="card-eyebrow">Happy New Year · 2027</p>
+        <h1 class="card-heading">Dear Mi Rakel,</h1>
+        <p class="card-sub">a little paw-mail just for you</p>
+
+        <div class="video-frame">
+          <div class="video-viewport" id="video-viewport">
+            <video
+              id="kiwi-video"
+              src="./kiwi-video.mp4"
+              controls
+              playsinline
+              preload="metadata"
+              aria-label="Video message from Kiwi"
+            ></video>
+
+            <div class="video-placeholder" id="video-placeholder">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="5" width="15" height="14" rx="2.5" />
+                <path d="m17 10 5-3v10l-5-3z" />
+              </svg>
+              <p class="placeholder-title">Kiwi's video goes right here</p>
+              <p class="placeholder-desc">
+                Drop a video file here to preview it now, or save your dog's video as
+                <code>kiwi-video.mp4</code> in the same folder as this page.
+              </p>
+              <button type="button" class="upload-btn" id="pick-video-btn">
+                Choose Kiwi's video
+              </button>
+            </div>
+          </div>
+          <div class="video-caption">happy dances, tail wags &amp; New Year love</div>
+        </div>
+
+        <input
+          type="file"
+          id="video-file-input"
+          class="hidden-input"
+          accept="video/*"
+        />
+
+        <div class="message">
+          <p>
+            Even if you and Ma Bia went your separate ways, some things never change —
+            <strong>you'll always be my other mom.</strong>
+          </p>
+          <p>
+            Thank you for loving me and Bia this 2026.
+            We miss you!! Wishing you the brightest, happiest New Year ahead.
+          </p>
+        </div>
+
+        <div class="divider" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="7.5" cy="8.5" r="2" />
+            <circle cx="12" cy="6.2" r="2" />
+            <circle cx="16.5" cy="8.5" r="2" />
+            <path d="M12 10.6c-2.9 0-5.2 2.1-5.2 4.6 0 1.7 1.3 3 2.9 3 .9 0 1.6-.4 2.3-.4s1.4.4 2.3.4c1.6 0 2.9-1.3 2.9-3 0-2.5-2.3-4.6-5.2-4.6z" />
+          </svg>
+        </div>
+
+        <div class="signature-wrap">
+          <p class="signature-lead">Love always,</p>
+          <p class="signature">Kiwi</p>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="pill-btn is-primary" id="confetti-btn">
+            More sparkles
+          </button>
+          <button type="button" class="pill-btn" id="replay-btn">
+            Close &amp; replay envelope
+          </button>
+          <button type="button" class="pill-btn change-video-btn" id="change-video-btn">
+            Change video
+          </button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const envelopeStage = document.getElementById('envelope-stage');
+      const letterStage = document.getElementById('letter-stage');
+      const openBtn = document.getElementById('open-envelope-btn');
+      const replayBtn = document.getElementById('replay-btn');
+      const confettiBtn = document.getElementById('confetti-btn');
+      const videoEl = document.getElementById('kiwi-video');
+      const placeholder = document.getElementById('video-placeholder');
+      const pickVideoBtn = document.getElementById('pick-video-btn');
+      const changeVideoBtn = document.getElementById('change-video-btn');
+      const fileInput = document.getElementById('video-file-input');
+      const sparkleLayer = document.getElementById('sparkle-layer');
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let hasEmbeddedVideo = true;
+      let currentObjectUrl = null;
+      let isOpening = false;
+
+      // Ambient warm bokeh dots
+      (function seedBackgroundDots() {
+        const count = 14;
+        for (let i = 0; i < count; i++) {
+          const dot = document.createElement('span');
+          dot.className = 'bg-dot';
+          const size = 6 + Math.random() * 14;
+          dot.style.width = size + 'px';
+          dot.style.height = size + 'px';
+          dot.style.left = Math.random() * 100 + '%';
+          dot.style.top = Math.random() * 100 + '%';
+          dot.style.setProperty('--dur', (9 + Math.random() * 8) + 's');
+          dot.style.setProperty('--delay', (-Math.random() * 10) + 's');
+          sparkleLayer.appendChild(dot);
+        }
+      })();
+
+      // Video fallback if kiwi-video.mp4 is not next to index.html yet
+      function showPlaceholder() {
+        hasEmbeddedVideo = false;
+        videoEl.style.display = 'none';
+        placeholder.classList.add('is-active');
+      }
+
+      function showVideo() {
+        videoEl.style.display = 'block';
+        placeholder.classList.remove('is-active');
+      }
+
+      videoEl.addEventListener('error', () => {
+        if (!currentObjectUrl) {
+          showPlaceholder();
+        }
+      });
+
+      videoEl.addEventListener('loadedmetadata', () => {
+        hasEmbeddedVideo = true;
+        showVideo();
+      });
+
+      function loadLocalVideo(file) {
+        if (!file || !file.type.startsWith('video/')) return;
+        if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
+        currentObjectUrl = URL.createObjectURL(file);
+        videoEl.src = currentObjectUrl;
+        videoEl.load();
+        showVideo();
+        changeVideoBtn.classList.add('is-visible');
+        videoEl.play().catch(() => {});
+      }
+
+      pickVideoBtn.addEventListener('click', () => fileInput.click());
+      changeVideoBtn.addEventListener('click', () => fileInput.click());
+
+      fileInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (file) loadLocalVideo(file);
+      });
+
+      ['dragenter', 'dragover'].forEach((evt) => {
+        placeholder.addEventListener(evt, (e) => {
+          e.preventDefault();
+          placeholder.classList.add('is-dragover');
+        });
+      });
+
+      ['dragleave', 'drop'].forEach((evt) => {
+        placeholder.addEventListener(evt, (e) => {
+          e.preventDefault();
+          placeholder.classList.remove('is-dragover');
+        });
+      });
+
+      placeholder.addEventListener('drop', (e) => {
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) loadLocalVideo(file);
+      });
+
+      // Confetti / golden sparkles
+      let particles = [];
+      let rafId = null;
+
+      function resizeCanvas() {
+        canvas.width = window.innerWidth * window.devicePixelRatio;
+        canvas.height = window.innerHeight * window.devicePixelRatio;
+        canvas.style.width = window.innerWidth + 'px';
+        canvas.style.height = window.innerHeight + 'px';
+        ctx.setTransform(window.devicePixelRatio, 0, 0, window.devicePixelRatio, 0, 0);
+      }
+
+      resizeCanvas();
+      window.addEventListener('resize', resizeCanvas);
+
+      const palette = ['#d6a654', '#c96f62', '#f2d9a8', '#e6a89c', '#fff4dc', '#b85c51'];
+
+      function launchConfetti(originX, originY, count) {
+        if (prefersReducedMotion) return;
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 2.6 + Math.random() * 6.2;
+          particles.push({
+            x: originX,
+            y: originY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - (3.2 + Math.random() * 2.5),
+            size: 4 + Math.random() * 5,
+            color: palette[Math.floor(Math.random() * palette.length)],
+            alpha: 1,
+            decay: 0.008 + Math.random() * 0.009,
+            gravity: 0.14 + Math.random() * 0.06,
+            rot: Math.random() * Math.PI,
+            vRot: (Math.random() - 0.5) * 0.2,
+            round: Math.random() > 0.55
+          });
+        }
+        if (!rafId) animateConfetti();
+      }
+
+      function animateConfetti() {
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        particles = particles.filter((p) => p.alpha > 0.02);
+        for (const p of particles) {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += p.gravity;
+          p.vx *= 0.99;
+          p.rot += p.vRot;
+          p.alpha -= p.decay;
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.alpha);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          if (p.round) {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.size / 2, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.65);
+          }
+          ctx.restore();
+        }
+
+        if (particles.length > 0) {
+          rafId = requestAnimationFrame(animateConfetti);
+        } else {
+          ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+          rafId = null;
+        }
+      }
+
+      // Open envelope flow
+      function openEnvelope() {
+        if (isOpening) return;
+        isOpening = true;
+
+        const rect = openBtn.getBoundingClientRect();
+        launchConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 58);
+
+        envelopeStage.classList.add('is-opening');
+
+        const flapDelay = prefersReducedMotion ? 50 : 980;
+        const swapDelay = prefersReducedMotion ? 100 : 1480;
+
+        setTimeout(() => {
+          envelopeStage.classList.add('is-leaving');
+        }, flapDelay);
+
+        setTimeout(() => {
+          envelopeStage.classList.add('is-hidden');
+          letterStage.classList.add('is-mounted');
+          // Trigger layout before fade-in
+          void letterStage.offsetWidth;
+          letterStage.classList.add('is-visible');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+
+          if (hasEmbeddedVideo || currentObjectUrl) {
+            videoEl.play().catch(() => {
+              // Autoplay may be blocked on some browsers; controls are visible
+            });
+          }
+          isOpening = false;
+        }, swapDelay);
+      }
+
+      function replayEnvelope() {
+        videoEl.pause();
+        letterStage.classList.remove('is-visible');
+
+        setTimeout(() => {
+          letterStage.classList.remove('is-mounted');
+          envelopeStage.classList.remove('is-hidden', 'is-opening');
+          void envelopeStage.offsetWidth;
+          envelopeStage.classList.remove('is-leaving');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }, prefersReducedMotion ? 40 : 420);
+      }
+
+      openBtn.addEventListener('click', openEnvelope);
+      replayBtn.addEventListener('click', replayEnvelope);
+      confettiBtn.addEventListener('click', (e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        launchConfetti(rect.left + rect.width / 2, rect.top, 46);
+      });
+    })();
+  </script>
+</body>
+</html>
